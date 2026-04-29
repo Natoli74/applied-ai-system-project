@@ -4,6 +4,10 @@
 
 This project extends the original **Music Recommender Simulation** from Module 3 into a more reliable applied AI system. The original project was a content-based recommender that ranked songs from a CSV catalog using genre, mood, and energy. This version keeps that scoring logic, adds confidence scoring, and runs a small evaluation harness so the system can check its own behavior instead of only printing ranked results.
 
+## Video Walkthrough
+
+[Loom walkthrough](https://www.loom.com/share/4ff3971917c44a1aa2284bc48fd044b4)
+
 ## What This System Does
 
 The recommender takes a simple user profile and returns songs that match the requested vibe. It compares each song against the user’s genre, mood, and target energy, then ranks the catalog from best match to weakest match. The new reliability layer adds a confidence score for each recommendation and a summary report that shows how often the model behaves as expected on known profiles.
