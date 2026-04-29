@@ -1,168 +1,146 @@
-# 🎵 Music Recommender Simulation
+# Music Recommender Simulation: Reliability-Checked Applied AI
 
 ## Project Summary
 
-This project is a Python-based music recommendation engine that simulates how platforms like Spotify use content-based filtering. It uses a weighted scoring algorithm to match user 'vibe' preferences (energy, mood, tempo) against a song catalog, providing explainable results.
+This project extends the original **Music Recommender Simulation** from Module 3 into a more reliable applied AI system. The original project was a content-based recommender that ranked songs from a CSV catalog using genre, mood, and energy. This version keeps that scoring logic, adds confidence scoring, and runs a small evaluation harness so the system can check its own behavior instead of only printing ranked results.
 
----
+## What This System Does
 
-## How The System Works
+The recommender takes a simple user profile and returns songs that match the requested vibe. It compares each song against the user’s genre, mood, and target energy, then ranks the catalog from best match to weakest match. The new reliability layer adds a confidence score for each recommendation and a summary report that shows how often the model behaves as expected on known profiles.
 
-Explain your design in plain language.
+## Architecture Overview
 
-Some prompts to answer:
+```mermaid
+flowchart LR
+    A[User profile\nGenre, mood, energy] --> B[Score songs]
+    B --> C[Rank results]
+    C --> D[Attach confidence score]
+    D --> E[CLI output]
+    D --> F[Reliability harness]
+    F --> G[Pass/fail summary]
+    G --> H[Human review]
+```
 
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
+The main flow is input → scoring → ranking → confidence → output. The evaluation harness reuses the same scoring pipeline on a few known profiles, then reports a pass rate and average confidence so a human can quickly spot weak cases.
 
-You can include a simple diagram or bullet list if helpful.
+## Setup Instructions
 
-In real music platforms, recommendations usually blend collaborative filtering, which learns from many users' listening patterns, with content-based filtering, which compares item attributes like mood and energy. My version will prioritize content-based features so it can recommend songs that match a user's current vibe even when there is little or no listening history. The recommender will score each song by comparing its attributes to the user profile, then rank the highest-scoring songs first.
+1. Open the project folder:
 
-## Algorithm Recipe
+```bash
+cd /Users/fsnat/Documents/Projects/ai110/ai110-module3show-musicrecommendersimulation-starter
+```
 
-The final scoring system gives points for both exact matches and close numeric matches:
+2. Create and activate a virtual environment if you want one:
 
-- Exact genre match: `+1.0`
-- Exact mood match: `+1.0`
-- Energy similarity: `+2.0 * (1 - abs(target_energy - song_energy))`
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
 
-This keeps energy as the strongest signal and uses genre and mood as supporting signals, which helps the system recommend songs by vibe instead of only by category.
-
-One potential bias is that if genre points are too high, the recommender may over-prioritize genre and miss songs that match the user's mood or energy better. Another risk is that the model can favor high-energy tracks if those weights are dominant, so the balance between categorical and numeric features needs to stay intentional.
-
-**Song attributes used from `data/songs.csv`**
-
-- `id`
-- `title`
-- `artist`
-- `genre`
-- `mood`
-- `energy`
-- `tempo_bpm`
-- `valence`
-- `danceability`
-- `acousticness`
-
-**UserProfile attributes used in the recommender**
-
-- `genre`
-- `mood`
-- `energy`
-
-## Screenshots
-
-### Phase 3 Baseline Test
-
-This screenshot shows the earlier Phase 3 output before the multi-profile test loop was added.
-
-![Phase 3 Baseline Results](assets/p3-image.png)
-
-### Profile Test: High-Energy Pop
-
-This test shows how the recommender ranks upbeat pop tracks for a user who wants high energy and a happy mood.
-
-![High-Energy Pop Results](assets/high_energy_pop.png)
-
-### Profile Test: Chill Lofi
-
-This test shows how the recommender handles a lower-energy, more relaxed lofi target.
-
-![Chill Lofi Results](assets/chill_lofi.png)
-
-### Profile Test: Deep Intense Rock
-
-This test shows how the recommender responds to a heavier rock profile with intense energy.
-
-![Deep Intense Rock Results](assets/deep_intense_rock.png)
-
-### Edge Case Test: EC1
-
-This screenshot shows an adversarial profile that combines high energy with a conflicting mood preference.
-
-![Edge Case 1 Results](assets/ec1.png)
-
-### Edge Case Test: EC2
-
-This screenshot shows a second adversarial profile that pushes the scoring logic in a different direction.
-
-![Edge Case 2 Results](assets/ec2.png)
-
----
-
-## Getting Started
-
-### Setup
-
-1. Create a virtual environment (optional but recommended):
-
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate      # Mac or Linux
-   .venv\Scripts\activate         # Windows
-
-   ```
-
-2. Install dependencies
+3. Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the app:
+4. Run the recommender demo:
 
 ```bash
-python -m src.main
+PYTHONPATH=. python -m src.main
 ```
 
-### Running Tests
-
-Run the starter tests with:
+5. Run the tests:
 
 ```bash
-pytest
+PYTHONPATH=. pytest tests/test_recommender.py
 ```
 
-You can add more tests in `tests/test_recommender.py`.
+## Sample Interactions
 
----
+### Example 1: High-Energy Pop
 
-## Experiments You Tried
+Input profile:
 
-Use this section to document the experiments you ran. For example:
+```text
+genre = pop
+mood = happy
+energy = 0.9
+```
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+Result:
 
-Note: I also completed Optional Extension Challenge 3 by adding a diversity penalty that reduces repeated artists or genres in the top recommendations.
+```text
+Title: Sunrise City
+Artist: Neon Echo
+Final Score: 3.84
+Confidence: 0.99
+Reasons:
+- genre match (+1.0)
+- mood match (+1.0)
+- energy similarity (+1.84)
+```
 
----
+### Example 2: Chill Lofi
 
-## Limitations and Risks
+Input profile:
 
-Summarize some limitations of your recommender.
+```text
+genre = lofi
+mood = chill
+energy = 0.35
+```
 
-Examples:
+Result:
 
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
+```text
+Title: Library Rain
+Artist: Paper Lanterns
+Final Score: 4.00
+Confidence: 0.99
+Reasons:
+- genre match (+1.0)
+- mood match (+1.0)
+- energy similarity (+2.00)
+```
 
-You will go deeper on this in your model card.
+### Example 3: Reliability Check
 
----
+The evaluation harness runs known profiles through the same ranking logic and summarizes the result.
+
+```text
+=== Reliability Check ===
+- Passed: 3/4 (75%)
+- Average confidence: 0.94
+- Failures:
+  - Low Energy / Intense Mood: top pick was Spacewalk Thoughts (score 2.74, confidence 0.78).
+```
+
+## Design Decisions
+
+I kept the original content-based scorer because it is easy to explain and easy to test. The new confidence score is intentionally simple: it rewards exact genre and mood matches and gives extra weight to energy closeness. I also added a small diversity penalty to reduce repeated artists and genres in the top results, which makes the recommendations feel less repetitive.
+
+The main trade-off is that the model is still shallow. It cannot use listening history, lyrics, or user feedback, so it can still miss emotional context. The reliability harness makes that limitation visible instead of hiding it.
+
+## Testing Summary
+
+The automated test file now covers four checks, and all four passed in the current run. The CLI also runs a reliability suite on four known profiles. Three of those profiles passed, while the low-energy / intense-mood edge case showed a weakness: the recommender still favored the closest energy match over the conflicting mood.
 
 ## Reflection
 
-Read and complete `model_card.md`:
+This project taught me that AI quality is not just about ranking outputs, but about proving that the ranking works consistently. The confidence score made the model’s certainty more visible, and the evaluation harness showed that even a simple recommender can fail in predictable ways when inputs conflict. That failure is useful because it makes the system’s limits measurable instead of invisible.
 
-[**Model Card**](model_card.md)
+## Ethics and Limits
 
-This project demonstrated that recommendation "intelligence" is essentially the mathematical weighting of human intent. By prioritizing Energy (+5) over Genre (+3), I programmed the system to value a song's "vibe" over its category. This shift showed how even simple content-based filtering can feel intuitive when using features like valence and acousticness to match a user's context rather than just their library history.However, the "adversarial" tests revealed the mechanical limits of this logic. Because high-energy scores could mathematically overwhelm mood matches, the system occasionally suggested upbeat tracks to "Sad" profiles. This highlighted a key algorithmic bias: without careful tuning, numerical similarity can override emotional nuance. Real-world systems must balance these weights to avoid "filter bubbles" where a single dominant feature dictates every suggestion.
-This project demonstrated that recommendation "intelligence" is essentially the mathematical weighting of human intent. By prioritizing energy similarity (up to +2.0) over individual category matches (+1.0 genre and +1.0 mood), I programmed the system to value a song's vibe over its label alone. This shift showed how even simple content-based filtering can feel intuitive when it focuses on closeness to user intent rather than only exact category matches. However, the adversarial tests revealed the mechanical limits of this logic. Because strong energy similarity can still outweigh missing mood alignment, the system can suggest upbeat tracks to a "Sad" profile. This highlighted a key algorithmic bias: without careful tuning, numerical similarity can override emotional nuance.
+The system can be biased toward songs that match energy better than mood, especially when the profile is conflicting. It could also be misused as if it were a complete music taste model, even though it only uses a few metadata fields from a tiny catalog. To reduce misuse, the README and output should clearly describe the system as a class project and not a production recommendation engine.
 
----
+## What I Learned About AI Collaboration
+
+AI was helpful when it suggested a structured reliability approach and a confidence score that fit directly into the main workflow. One flawed suggestion was to treat the edge-case profile as a fully solved case just because the top recommendation looked plausible; the evaluation harness showed that the mood mismatch still mattered and should be reported.
+
+## Files of Interest
+
+- `src/recommender.py` contains the scoring, ranking, and confidence logic.
+- `src/evaluation.py` contains the reliability harness and summary formatter.
+- `src/main.py` runs the demo profiles and prints the reliability report.
+- `tests/test_recommender.py` checks ranking, explanations, confidence, and the evaluation summary.

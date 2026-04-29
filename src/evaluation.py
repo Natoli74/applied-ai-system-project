@@ -113,7 +113,6 @@ def evaluate_reliability(
 def format_evaluation_summary(summary: EvaluationSummary) -> str:
     """Format the reliability summary for CLI output."""
     lines = [
-        "Reliability Check",
         f"- Passed: {summary.passed_cases}/{summary.total_cases} ({summary.pass_rate:.0%})",
         f"- Average confidence: {summary.average_confidence:.2f}",
     ]
